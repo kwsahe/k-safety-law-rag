@@ -1562,7 +1562,7 @@ input:focus-visible {
   position: fixed;
   top: 14px;
   right: 14px;
-  z-index: 100;
+  z-index: 40; /* below .panel-backdrop (45) and dialogs (z-50) so it never overlaps an open panel */
   display: grid;
   width: 42px;
   height: 42px;
@@ -1701,6 +1701,12 @@ html[data-theme="dark"] .health-banner dl div,
 html[data-theme="dark"] .empty-example {
   background: #15263b;
   border-color: rgba(91, 132, 170, 0.42);
+}
+
+html[data-theme="dark"] .health-banner {
+  background: #15263b;
+  border-color: rgba(91, 132, 170, 0.42);
+  color: #9fc7e7;
 }
 
 html[data-theme="dark"] .intro-feature strong,

@@ -530,6 +530,11 @@ function intentLabel(intent) {
     scaffold_special_education: "비계 특별교육",
     education_comparison: "교육 제도 비교",
     scenario_general: "시나리오 일반",
+    lithium_comprehensive: "리튬 화재 종합 평가",
+    lithium_contract_dispatch: "리튬 화재 도급·파견 책임",
+    lithium_risk_warning: "리튬 화재 위험성평가·전조",
+    lithium_mass_fatality_sentencing: "리튬 화재 다수 사망 양형",
+    lithium_hazard_training: "리튬 화재 위험물·교육",
     general_law: "일반 법령",
     unknown: "이전 답변",
   };
@@ -577,15 +582,16 @@ async function loadAdminDashboard() {
 async function refreshAdminHealth() {
   if (state.user?.role !== "admin") return;
   const banner = $("admin-health");
-  setModelIndicator("checking", "확인 중", "EXAONE 연결 상태 확인 중");
-  if (banner) banner.textContent = "EXAONE 모델과 데이터 저장소의 상태를 확인하고 있습니다.";
+  setModelIndicator("checking", "확인 중", "모델 연결 상태 확인 중");
+  if (banner) banner.textContent = "답변 모델과 데이터 저장소의 상태를 확인하고 있습니다.";
   try {
     const health = await api("/api/admin/health");
     const connected = Boolean(health.model.connected);
+    const modelLabel = health.model.provider === "anthropic" ? "Claude" : "EXAONE";
     setModelIndicator(
       connected ? "online" : "offline",
       connected ? "정상" : "확인 필요",
-      connected ? "EXAONE 연결 정상" : `EXAONE 연결 확인 필요: ${health.model.detail}`,
+      connected ? `${modelLabel} 연결 정상` : `${modelLabel} 연결 확인 필요: ${health.model.detail}`,
     );
     if (banner) {
       banner.className = `health-banner ${connected ? "health-online" : "health-warning"}`;
