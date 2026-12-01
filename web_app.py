@@ -896,8 +896,14 @@ class WebAppHandler(BaseHTTPRequestHandler):
                     client.models.retrieve(LLM_MODEL)
                 model_connected = True
                 detail = "Claude API에 연결되었습니다."
+            except anthropic.AuthenticationError:
+                detail = "Claude API 키가 유효하지 않습니다. .env의 ANTHROPIC_API_KEY를 새 키로 바꾸고 서버를 다시 시작하세요."
+            except anthropic.NotFoundError:
+                detail = f"Claude 모델 '{LLM_MODEL}'을(를) 찾을 수 없습니다. .env의 모델 이름을 확인하세요."
+            except (anthropic.APIConnectionError, anthropic.APITimeoutError):
+                detail = "Claude API 서버에 연결하지 못했습니다. 인터넷 연결을 확인하세요."
             except Exception as exc:
-                detail = f"Claude API 연결 실패: {exc}"
+                detail = f"Claude API 연결 실패: {type(exc).__name__}"
         elif LLM_API_BASE:
             model_connected, detail, _ = probe_openai_compatible(LLM_API_BASE, LLM_API_KEY, LLM_MODEL, "EXAONE")
 

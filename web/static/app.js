@@ -530,6 +530,11 @@ function intentLabel(intent) {
     scaffold_special_education: "비계 특별교육",
     education_comparison: "교육 제도 비교",
     scenario_general: "시나리오 일반",
+    lithium_comprehensive: "리튬 화재 종합 평가",
+    lithium_contract_dispatch: "리튬 화재 도급·파견 책임",
+    lithium_risk_warning: "리튬 화재 위험성평가·전조",
+    lithium_mass_fatality_sentencing: "리튬 화재 다수 사망 양형",
+    lithium_hazard_training: "리튬 화재 위험물·교육",
     general_law: "일반 법령",
     unknown: "이전 답변",
   };
@@ -548,9 +553,11 @@ async function loadAdminDashboard() {
 
   const citation = quality.citation || {};
   const checked = Number(citation.pass || 0) + Number(citation.warn || 0) + Number(citation.fail || 0);
-  const passRate = checked ? `${Math.round((Number(citation.pass || 0) / checked) * 100)}%` : "-";
+  const passPercent = checked ? Math.round((Number(citation.pass || 0) / checked) * 100) : null;
+  const passRate = passPercent === null ? "-" : `${passPercent}%`;
+  const scoreTone = passPercent === null ? "" : passPercent >= 80 ? "score-good" : passPercent >= 50 ? "score-warn" : "score-bad";
   $("citation-summary").innerHTML = `
-    <div class="quality-score"><strong>${passRate}</strong><span>검증 통과율</span></div>
+    <div class="quality-score ${scoreTone}"><strong>${passRate}</strong><span>검증 통과율</span></div>
     <div class="quality-status quality-pass"><span>통과</span><strong>${formatMetric(citation.pass)}</strong></div>
     <div class="quality-status quality-warn"><span>확인</span><strong>${formatMetric(citation.warn)}</strong></div>
     <div class="quality-status quality-fail"><span>실패</span><strong>${formatMetric(citation.fail)}</strong></div>
@@ -577,15 +584,16 @@ async function loadAdminDashboard() {
 async function refreshAdminHealth() {
   if (state.user?.role !== "admin") return;
   const banner = $("admin-health");
-  setModelIndicator("checking", "확인 중", "EXAONE 연결 상태 확인 중");
-  if (banner) banner.textContent = "EXAONE 모델과 데이터 저장소의 상태를 확인하고 있습니다.";
+  setModelIndicator("checking", "확인 중", "모델 연결 상태 확인 중");
+  if (banner) banner.textContent = "답변 모델과 데이터 저장소의 상태를 확인하고 있습니다.";
   try {
     const health = await api("/api/admin/health");
     const connected = Boolean(health.model.connected);
+    const modelLabel = health.model.provider === "anthropic" ? "Claude" : "EXAONE";
     setModelIndicator(
       connected ? "online" : "offline",
       connected ? "정상" : "확인 필요",
-      connected ? "EXAONE 연결 정상" : `EXAONE 연결 확인 필요: ${health.model.detail}`,
+      connected ? `${modelLabel} 연결 정상` : `${modelLabel} 연결 확인 필요: ${health.model.detail}`,
     );
     if (banner) {
       banner.className = `health-banner ${connected ? "health-online" : "health-warning"}`;
@@ -613,13 +621,15 @@ async function checkColabModel(button) {
   banner.textContent = "Colab 서버에 연결하고 있습니다.";
   try {
     const result = await api(`/api/admin/health/llm?target=${encodeURIComponent(target)}`);
-    const status = result.connected ? "연결 정상" : result.configured ? "연결 실패" : "주소 미설정";
     banner.className = `health-banner ${result.connected ? "health-online" : "health-warning"}`;
-    banner.innerHTML = `
-      <div><strong>${escapeHtml(result.label)} ${status}</strong><span>${escapeHtml(result.detail)}</span></div>
+    // Colab is either running or not; when it is off there is nothing more to say.
+    banner.innerHTML = result.connected
+      ? `
+      <div><strong>${escapeHtml(result.label)} 연결됨</strong></div>
       <dl><div><dt>모델</dt><dd title="${escapeHtml(result.model)}">${escapeHtml(result.model)}</dd></div><div><dt>응답</dt><dd>${formatMetric(result.latency_ms)}ms</dd></div></dl>
       ${result.served_models.length ? `<p class="llm-check-served">서버 모델: ${escapeHtml(result.served_models.join(", "))}</p>` : ""}
-    `;
+    `
+      : `<div><strong>${escapeHtml(result.label)} 연결 안 됨</strong></div>`;
   } catch (error) {
     banner.className = "health-banner health-warning";
     banner.textContent = error.message;
@@ -981,7 +991,8 @@ async function bootstrap() {
     state.user = data.user;
     state.csrfToken = data.csrf_token || "";
     state.registrationEnabled = Boolean(data.registration_enabled);
-    $("auth-register-tab").classList.toggle("hidden", !state.registrationEnabled);
+    // With only one option there is nothing to switch between, so hide the whole tab bar.
+    $("auth-register-tab").parentElement.classList.toggle("hidden", !state.registrationEnabled);
     if (!state.user) {
       showAuth();
       return;
