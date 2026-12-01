@@ -51,6 +51,11 @@ button:disabled {
   word-break: keep-all;
 }
 
+#auth p,
+#intro p {
+  word-break: keep-all;
+}
+
 .intro-kicker,
 .intro-title,
 .intro-copy,
@@ -157,7 +162,7 @@ button:disabled {
   margin-top: -24px;
   padding-top: 24px;
   padding-bottom: 12px;
-  background: rgba(255, 255, 255, 0.97);
+  background: #ffffff;
   box-shadow: 0 10px 18px rgba(255, 255, 255, 0.88);
 }
 
@@ -1147,6 +1152,11 @@ input:focus-visible {
   font-size: 20px;
 }
 
+/* Pass-rate tone: >=80% good, >=50% needs a look, below that failing. */
+.quality-score.score-good strong { color: #2f9e7a; }
+.quality-score.score-warn strong { color: #c98a12; }
+.quality-score.score-bad strong { color: #e0445f; }
+
 .quality-pass { border-left: 4px solid #52b795; }
 .quality-warn { border-left: 4px solid #e5b95d; }
 .quality-fail { border-left: 4px solid #ff6d8a; }
@@ -1937,7 +1947,7 @@ html[data-theme="dark"] .scenario-input-section summary {
 }
 
 html[data-theme="dark"] .panel-header {
-  background: rgba(15, 27, 43, 0.98);
+  background: #0f1b2b;
   box-shadow: 0 10px 18px rgba(15, 27, 43, 0.92);
 }
 
